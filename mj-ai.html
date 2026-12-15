@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8">
+<title>MJ AI V3</title>
+<meta name="claude:search" content="MJ AI is a voice assistant app screen with a drawn anime-style girl avatar, a neon blue look, a glowing microphone button, a settings sheet for mic permission and voice options, and a live listening status panel. Similar to Siri or Google Assistant.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--bg:#050a2e;--c:#2ad4ff;--p:#ff4fd8;--t:#eaf2ff}
+html,body{margin:0;background:var(--bg);color:var(--t);font-family:system-ui,sans-serif;min-height:100%}
+.app{max-width:480px;margin:0 auto;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:radial-gradient(circle at 50% 30%,#10308a55,transparent 65%)}
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 0}
+.ib{width:46px;height:46px;border-radius:50%;border:2px solid var(--c);background:#08124a;color:var(--c);font-size:22px;box-shadow:0 0 14px var(--c);cursor:pointer;-webkit-tap-highlight-color:transparent;padding:0}
+.ttl{text-align:center}
+.ttl h1{margin:0;font-size:34px;font-style:italic;letter-spacing:1px;text-shadow:0 0 14px var(--c)}
+.ttl h1 em{font-size:16px;border:2px solid var(--p);color:var(--p);border-radius:10px;padding:1px 8px;vertical-align:middle;font-style:normal}
+.ttl small{opacity:.8;font-size:13px}
+.stage{position:relative;padding:4px 20px 0}
+.stage svg{display:block;width:78%;margin:0 auto;animation:fl 4s ease-in-out infinite;filter:drop-shadow(0 0 18px #2a6bff)}
+@keyframes fl{50%{transform:translateY(-8px)}}
+.bub{position:absolute;right:10px;top:6px;width:38%;border:2px solid var(--c);border-radius:18px;background:#08124acc;padding:8px 10px;font-size:14px;line-height:1.35;box-shadow:0 0 14px #2ad4ff88}
+.mic-area{margin-top:-10px;text-align:center}
+.row{display:flex;align-items:center;justify-content:center;gap:14px}
+.wave{display:flex;align-items:center;gap:4px;height:90px;width:90px}
+.wave i{flex:1;border-radius:3px;background:linear-gradient(var(--c),var(--p));height:20%;transition:height .15s}
+.on .wave i{animation:w .7s ease-in-out infinite alternate}
+.wave i:nth-child(2n){animation-delay:.15s}.wave i:nth-child(3n){animation-delay:.3s}
+@keyframes w{from{height:15%}to{height:100%}}
+.mic{width:128px;height:128px;border-radius:50%;border:4px solid var(--c);background:radial-gradient(#1b5cff,#0a2a9a);box-shadow:0 0 30px var(--c),inset 0 0 20px #0006;display:grid;place-items:center;cursor:pointer;outline:0;padding:0;-webkit-tap-highlight-color:transparent}
+.on .mic{animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 55px var(--p),0 0 0 14px #2ad4ff33}}
+.mic svg{width:58px;fill:#fff}
+h2{margin:14px 0 0;font-size:22px}
+.sub{opacity:.7;font-size:14px}
+.panel{margin:16px 16px 0;border:2px solid #2a6bff;border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:14px;background:#08124a;min-height:52px}
+.panel b{display:block;color:var(--c);font-size:19px}
+.panel span{opacity:.8;font-size:15px}
+.dots{margin-left:auto;display:flex;gap:6px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.foot{text-align:center;margin:20px 0 24px;font-style:italic;font-size:21px;color:#ff8bea;text-shadow:0 0 10px var(--p)}
+.ov{position:fixed;inset:0;background:#000a;z-index:20;display:none;align-items:flex-end;justify-content:center}
+.ov.show{display:flex}
+.sheet{width:100%;max-width:480px;max-height:88%;overflow:auto;background:#08124a;border:2px solid #2a6bff;border-radius:22px 22px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
+.sheet h3{margin:0 0 12px;font-size:20px;color:var(--c);display:flex;justify-content:space-between;align-items:center}
+.x{background:none;border:0;color:var(--t);font-size:26px;cursor:pointer}
+.card{border:1px solid #2a6bff66;border-radius:14px;padding:12px 14px;margin-bottom:12px;background:#050a2e}
+.card h4{margin:0 0 8px;font-size:16px}
+.ln{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0;font-size:15px}
+.btn{background:linear-gradient(90deg,#1b5cff,#a43bff);color:#fff;border:0;border-radius:12px;padding:11px 16px;font-size:15px;font-weight:600;cursor:pointer;width:100%;margin-top:6px}
+.help{font-size:13px;line-height:1.5;color:#ffd27a;background:#3a2a0033;border-radius:10px;padding:10px;margin-top:8px}
+select{background:#0a1a66;color:var(--t);border:1px solid #2a6bff;border-radius:8px;padding:6px}
+input[type=range]{width:55%}input[type=checkbox]{width:22px;height:22px}
+</style></head><body>
+<div class="app" id="app">
+ <div class="top">
+  <button class="ib" id="info" aria-label="Info">i</button>
+  <div class="ttl"><h1>👑 MJ AI <em>V3</em></h1><small>— Your Personal AI Assistant —</small></div>
+  <button class="ib" id="gear" aria-label="Settings">⚙</button>
+ </div>
+ <div class="stage">
+  <svg viewBox="0 0 300 320" aria-label="MJ avatar">
+   <defs><linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1a5e"/><stop offset="1" stop-color="#150a2c"/></linearGradient></defs>
+   <path d="M68 150C58 60 108 22 150 22S242 60 232 150C238 225 252 262 246 300H54C48 262 62 225 68 150Z" fill="url(#h)"/>
+   <path d="M38 320C44 255 90 236 150 236S256 255 262 320Z" fill="#14142e" stroke="#ff4fd8" stroke-width="3"/>
+   <path d="M108 240L150 292L192 240" fill="none" stroke="#ff8bea" stroke-width="7" stroke-linejoin="round"/>
+   <text x="200" y="285" fill="#ff8bea" font-size="14" font-weight="700">MJ</text>
+   <rect x="132" y="195" width="36" height="46" rx="14" fill="#f4bfa4"/>
+   <ellipse cx="150" cy="140" rx="62" ry="68" fill="#ffd9c2"/>
+   <path d="M84 132C82 70 120 48 150 48S220 70 216 132C202 102 186 88 166 82C150 102 118 112 84 132Z" fill="#2a1346"/>
+   <path d="M108 148Q122 134 136 148" fill="none" stroke="#3a1530" stroke-width="5" stroke-linecap="round"/>
+   <ellipse cx="178" cy="146" rx="12" ry="15" fill="#6a1c3a"/><circle cx="182" cy="140" r="5" fill="#fff"/><circle cx="173" cy="152" r="2.5" fill="#fff"/>
+   <ellipse cx="112" cy="170" rx="11" ry="6" fill="#ff9fb0" opacity=".6"/><ellipse cx="190" cy="170" rx="11" ry="6" fill="#ff9fb0" opacity=".6"/>
+   <path d="M138 176Q150 196 162 176Z" fill="#d9304f"/>
+   <g fill="#ff8bd0"><path d="M72 70L50 52L48 92Z"/><path d="M72 70L104 54L98 96Z"/><circle cx="74" cy="72" r="9"/></g>
+   <path d="M86 170L82 186L90 186Z" fill="#8a8bff"/>
+   <path d="M118 22L128 4L150 16L172 4L182 22Z" fill="#ffc83d" stroke="#fff3a0" stroke-width="2"/>
+   <path d="M246 120c-6-8-18 0-8 10l8 8 8-8c10-10-2-18-8-10z" fill="none" stroke="#ff4fd8" stroke-width="3"/>
+  </svg>
+  <div class="bub">Hi! I'm MJ ❤️<br>Aap kaise ho?<br>Kya puchna hai?</div>
+ </div>
+ <div class="mic-area">
+  <div class="row">
+   <div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+   <button class="mic" id="mic" aria-label="Tap to speak"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg></button>
+   <div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+  <h2>Tap to Speak</h2><div class="sub">(Press and Speak)</div>
+ </div>
+ <div class="panel"><div><b id="t1">MJ Ready</b><span id="t2">Mic dabao aur bolo…</span></div><div class="dots"><i></i><i></i><i></i></div></div>
+ <div class="foot">Always Here For You ❤️</div>
+</div>
+<div class="ov" id="ov"><div class="sheet">
+ <h3>⚙️ Settings <button class="x" id="close" aria-label="Close">✕</button></h3>
+ <div class="card"><h4>🎤 Mic Permission</h4>
+  <div class="ln"><span>Status</span><b id="ms">…</b></div>
+  <div class="help" id="emb" hidden><b>⚠️ Asli wajah:</b> ye page Claude ke andar khula hai, aur wahan browser mic block rakhta hai. Is page ki file download karke Chrome mein kholo, ya asli Android app banwao.<br><span id="err"></span></div>
+  <button class="btn" id="allow">Mic Allow Karo</button>
+  <div class="help" id="mhelp" hidden>Mic blocked hai. Chrome mein 🔒 icon → Permissions → Microphone → Allow. Phir page reload karo.</div></div>
+ <div class="card"><h4>🔊 Voice &amp; Sound</h4>
+  <div class="ln"><span>MJ ki awaaz (voice reply)</span><input type="checkbox" id="vo"></div>
+  <div class="ln"><span>Volume</span><input type="range" id="vol" min="0" max="1" step="0.1"></div>
+  <div class="ln"><span>Bolne ki speed</span><input type="range" id="rate" min="0.6" max="1.6" step="0.1"></div>
+  <div class="ln"><span>Bhasha</span><select id="lang"><option value="hi-IN">Hindi</option><option value="en-IN">English (India)</option><option value="en-US">English (US)</option></select></div>
+  <button class="btn" id="test">🔈 Awaaz Test Karo</button></div>
+</div></div>
+<script>
+const $=id=>document.getElementById(id),app=$('app'),t1=$('t1'),t2=$('t2');
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec,busy=false;
+var S={voice:true,vol:1,rate:1,lang:'hi-IN'};
+try{Object.assign(S,JSON.parse(localStorage.getItem('mj')||'{}'))}catch(e){}
+function save(){try{localStorage.setItem('mj',JSON.stringify(S))}catch(e){}}
+function say(s){t1.textContent='MJ';t2.textContent=s;if(!S.voice)return;try{const u=new SpeechSynthesisUtterance(s);u.lang=S.lang;u.volume=S.vol;u.rate=S.rate;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function handle(q){q=q.toLowerCase();const d=new Date();
+ if(/time|samay|samai|baje|टाइम|समय|बजे/.test(q))return say('Abhi '+d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})+' ho rahe hain');
+ if(/date|tarikh|taareekh|din|तारीख|तारिख/.test(q))return say('Aaj '+d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' hai');
+ if(/hello|hi\b|namaste|हेलो|नमस्ते|kaise|कैसे/.test(q))return say('Namaste! Main MJ hoon. Bataiye, kya madad karoon?');
+ if(/naam|name|नाम/.test(q))return say('Mera naam MJ AI hai, aapka personal assistant');
+ say('Maine suna: '+q+'. Is kaam ka update abhi baaki hai.');}
+$('mic').onclick=()=>{
+ if(!SR){t1.textContent='Support nahi';t2.textContent='Chrome browser mein kholo.';return}
+ if(busy){rec.stop();return}
+ rec=new SR();rec.lang=S.lang;rec.interimResults=true;
+ rec.onstart=()=>{busy=true;app.classList.add('on');t1.textContent='MJ Listening...';t2.textContent='Please speak now...'};
+ rec.onresult=e=>{let s='';for(const r of e.results)s+=r[0].transcript;t2.textContent=s;if(e.results[e.results.length-1].isFinal)handle(s)};
+ rec.onerror=e=>{t1.textContent='Mic error';t2.textContent=e.error==='not-allowed'?'⚙ Settings mein jaake Mic allow karo':e.error;if(e.error==='not-allowed'){$('ov').classList.add('show');micStatus()}};
+ rec.onend=()=>{busy=false;app.classList.remove('on')};
+ try{rec.start()}catch(e){t2.textContent=String(e)}};
+async function micStatus(){let st='unknown';try{const p=await navigator.permissions.query({name:'microphone'});st=p.state;p.onchange=micStatus}catch(e){}
+ const m={granted:'✅ Allowed',denied:'❌ Blocked',prompt:'⚠️ Allow nahi kiya',unknown:'⚠️ Allow karke dekho'};
+ $('ms').textContent=m[st];$('mhelp').hidden=st!=='denied';
+ let blk=false;try{const pp=document.permissionsPolicy||document.featurePolicy;if(pp&&!pp.allowsFeature('microphone'))blk=true}catch(e){}
+ if(blk||(window.top!==window&&st!=='granted'))$('emb').hidden=false}
+$('allow').onclick=async()=>{try{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop())}catch(e){$('err').textContent='Error: '+e.name+' ';$('emb').hidden=false}micStatus()};
+$('gear').onclick=()=>{$('ov').classList.add('show');micStatus()};
+$('info').onclick=()=>{t1.textContent='MJ AI V3';t2.textContent='Aapka personal voice assistant'};
+$('close').onclick=()=>$('ov').classList.remove('show');
+$('ov').onclick=e=>{if(e.target.id==='ov')$('ov').classList.remove('show')};
+$('vo').checked=S.voice;$('vol').value=S.vol;$('rate').value=S.rate;$('lang').value=S.lang;
+$('vo').onchange=e=>{S.voice=e.target.checked;save()};
+$('vol').oninput=e=>{S.vol=+e.target.value;save()};
+$('rate').oninput=e=>{S.rate=+e.target.value;save()};
+$('lang').onchange=e=>{S.lang=e.target.value;save()};
+$('test').onclick=()=>{const v=S.voice;S.voice=true;say('Namaste! Main MJ hoon. Meri awaaz aa rahi hai?');S.voice=v};
+</script></body></html>
